@@ -12,7 +12,7 @@ empty startup; side-by-side panes; auto-assigned keys.
 ## Requirements
 
 Requires **Neovim >= 0.12.x**, [lvim-utils](https://github.com/lvim-tech/lvim-utils) (base) and
-[lvim-picker](https://github.com/lvim-tech/lvim-picker) (the built-in `pick` actions open its finders).
+[lvim-picker](https://github.com/lvim-tech/lvim-fuzzy-picker) (the built-in `pick` actions open its finders).
 
 ## Installation
 
@@ -28,7 +28,7 @@ Requires **Neovim >= 0.12.x**, [lvim-utils](https://github.com/lvim-tech/lvim-ut
 vim.pack.add({
     { src = "https://github.com/lvim-tech/lvim-utils" },
     { src = "https://github.com/lvim-tech/lvim-ui" },
-    { src = "https://github.com/lvim-tech/lvim-picker" },
+    { src = "https://github.com/lvim-tech/lvim-fuzzy-picker" },
     { src = "https://github.com/lvim-tech/lvim-dashboard" },
 })
 require("lvim-dashboard").setup({ enable = true })

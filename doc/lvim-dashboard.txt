@@ -40,7 +40,7 @@ Native (vim.pack): >lua
     vim.pack.add({
         { src = "https://github.com/lvim-tech/lvim-utils" },
         { src = "https://github.com/lvim-tech/lvim-ui" },
-        { src = "https://github.com/lvim-tech/lvim-picker" },
+        { src = "https://github.com/lvim-tech/lvim-fuzzy-picker" },
         { src = "https://github.com/lvim-tech/lvim-dashboard" },
     })
     require("lvim-dashboard").setup({ enable = true })
