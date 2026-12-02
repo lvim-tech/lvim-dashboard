@@ -28,7 +28,7 @@ palette.
 
 - Neovim >= 0.12.x
 - lvim-utils (base)
-- lvim-picker (the built-in `pick` actions open its finders)
+- optional: lvim-picker (the built-in `pick` actions open its finders)
 
 ==============================================================================
 3. INSTALLATION                                      *lvim-dashboard-installation*
@@ -39,12 +39,16 @@ lvim-installer (recommended): >vim
 Native (vim.pack): >lua
     vim.pack.add({
         { src = "https://github.com/lvim-tech/lvim-utils" },
-        { src = "https://github.com/lvim-tech/lvim-ui" },
-        { src = "https://github.com/lvim-tech/lvim-fuzzy-picker" },
         { src = "https://github.com/lvim-tech/lvim-dashboard" },
+        -- optional, for the built-in `pick` actions:
+        { src = "https://github.com/lvim-tech/lvim-ui" },
+        { src = "https://github.com/lvim-tech/lvim-fuzzy-nvim" },
+        { src = "https://github.com/lvim-tech/lvim-fuzzy-picker" },
     })
     require("lvim-dashboard").setup({ enable = true })
 <
+lvim-pack installs the required plugins by itself (from lua/lvim-dashboard/pack.lua);
+with any other manager list them yourself.
 ==============================================================================
 4. USAGE                                                    *lvim-dashboard-usage*
 

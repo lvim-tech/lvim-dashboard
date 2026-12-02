@@ -1,5 +1,5 @@
 -- lvim-dashboard.health: `:checkhealth lvim-dashboard` — reports that the dashboard is loadable, its deps
--- (lvim-utils base, lvim-picker for the `pick` actions) are present, and the effective state (enabled /
+-- (lvim-utils base; optionally lvim-picker for the `pick` actions) are present, and the effective state (enabled /
 -- auto-open / whether a preset menu is defined). Delegates the state checks to the dashboard's own reporter.
 --
 ---@module "lvim-dashboard.health"
@@ -32,8 +32,10 @@ function M.check()
         h.warn("lvim-picker not found — the built-in `pick` actions won't work (set your own preset.pick)")
     end
 
-    -- Effective state + preset sanity, from the dashboard's own reporter.
-    require("lvim-dashboard").health(h)
+    -- Effective state + preset sanity, from the dashboard's own reporter (it cannot load without lvim-utils).
+    if has("lvim-utils.utils") then
+        require("lvim-dashboard").health(h)
+    end
 end
 
 return M

@@ -11,8 +11,8 @@ empty startup; side-by-side panes; auto-assigned keys.
 
 ## Requirements
 
-Requires **Neovim >= 0.12.x**, [lvim-utils](https://github.com/lvim-tech/lvim-utils) (base) and
-[lvim-picker](https://github.com/lvim-tech/lvim-fuzzy-picker) (the built-in `pick` actions open its finders).
+Requires **Neovim >= 0.12.x** and [lvim-utils](https://github.com/lvim-tech/lvim-utils) (base).
+Optional: [lvim-picker](https://github.com/lvim-tech/lvim-fuzzy-picker) (the built-in `pick` actions open its finders).
 
 ## Installation
 
@@ -27,12 +27,16 @@ Requires **Neovim >= 0.12.x**, [lvim-utils](https://github.com/lvim-tech/lvim-ut
 ```lua
 vim.pack.add({
     { src = "https://github.com/lvim-tech/lvim-utils" },
-    { src = "https://github.com/lvim-tech/lvim-ui" },
-    { src = "https://github.com/lvim-tech/lvim-fuzzy-picker" },
     { src = "https://github.com/lvim-tech/lvim-dashboard" },
+    -- optional, for the built-in `pick` actions:
+    { src = "https://github.com/lvim-tech/lvim-ui" },
+    { src = "https://github.com/lvim-tech/lvim-fuzzy-nvim" },
+    { src = "https://github.com/lvim-tech/lvim-fuzzy-picker" },
 })
 require("lvim-dashboard").setup({ enable = true })
 ```
+
+lvim-pack installs the required plugins by itself (from `lua/lvim-dashboard/pack.lua`); with any other manager list them as above.
 
 ## Usage
 
