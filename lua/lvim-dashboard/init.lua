@@ -489,10 +489,8 @@ function D:close()
         self.augroup = nil
     end
     if self.buf then -- stop hiding the cursor for this (now gone) buffer
-        local ok, cur = pcall(require, "lvim-utils.cursor")
-        if ok then
-            pcall(cur.mark_hide_buffer, self.buf, nil)
-        end
+        local cur = require("lvim-utils.cursor")
+        pcall(cur.mark_hide_buffer, self.buf, nil)
     end
     -- restore the global chrome we hid on auto-open, and the window's original options + winhighlight (a file
     -- may now occupy self.win — without this it inherits the dashboard's chrome-less, number-less look).
@@ -651,10 +649,8 @@ function M.open(opts)
     -- hide the hardware cursor while the greeter is up (the active row is shown by its tinted cell) — via the
     -- canonical lvim-utils.cursor module, by buffer handle (no filetype registration needed).
     if self.opts.hide_cursor then
-        local ok, cur = pcall(require, "lvim-utils.cursor")
-        if ok then
-            pcall(cur.mark_hide_buffer, self.buf, true)
-        end
+        local cur = require("lvim-utils.cursor")
+        pcall(cur.mark_hide_buffer, self.buf, true)
     end
     self._size = self:size()
     self:update()
