@@ -591,6 +591,22 @@ function D:init()
             end
         end,
     })
+    -- A dashboard opened at startup is resolved before the start is over, so what it says about the start (the
+    -- time, the number of plugins loaded) is not final yet. Resolve and paint once more when it is.
+    api.nvim_create_autocmd("User", {
+        group = self.augroup,
+        pattern = "VeryLazy",
+        once = true,
+        callback = function()
+            -- after the other VeryLazy handlers, so the plugins they load are counted
+            vim.schedule(function()
+                if not self.closed and not self._acting then
+                    self.items = nil
+                    self:update()
+                end
+            end)
+        end,
+    })
     -- ONE teardown path: the buffer is `bufhidden=wipe`, so closing the window wipes it → BufWipeout → close().
     api.nvim_create_autocmd({ "BufWipeout", "BufDelete" }, {
         group = self.augroup,
