@@ -100,28 +100,6 @@ end
 
 -- ─── field formatting ─────────────────────────────────────────────────────────
 
--- Fallback glyphs for when nvim-web-devicons is NOT ready yet — the dashboard auto-opens early in startup,
--- before the lazy devicons plugin has run its setup(), so get_icon returns nil then. A directory always uses
--- the folder glyph (devicons is file-oriented). Sourced from config.icons (the live config).
-
---- The icon chunk for a file/directory item: the per-type devicon when available, else a generic file/folder
---- glyph (so a row always has an icon).
----@param self table
----@param file string
----@param kind string  "file" | "directory"
----@return table
-local function devicon(self, file, kind)
-    local icons = config.icons
-    if kind == "directory" then
-        return { icons.directory .. " ", hl = rhl(self, (self.opts.hl or {}).dir_icon and "dir_icon" or "icon") }
-    end
-    local r = iconlib.get(file, { provider = config.icon_provider, color_mode = config.icon_color_mode })
-    if r.glyph and r.glyph ~= "" then
-        return { r.glyph .. " ", hl = r.hl ~= "" and r.hl or rhl(self, "icon") }
-    end
-    return { icons.file .. " ", hl = rhl(self, "icon") }
-end
-
 --- A UI glyph chunk (a menu / title icon, `"<glyph> "`) as lvim-icons shows it: in "material" mode the glyph
 --- becomes its 2-cell image painted with the image's own group (its fg is the image id). The blank after it is
 --- KEPT: it is the only gap between a section title's icon and its text (dropped, "Recent Files" touched its
@@ -139,6 +117,28 @@ local function ui_icon_chunk(ch)
     out[1] = t
     out.hl = (ch.hl and iconlib.on_bg({ image = true, hl = h }, ch.hl)) or h
     return out
+end
+
+-- Fallback glyphs for when nvim-web-devicons is NOT ready yet — the dashboard auto-opens early in startup,
+-- before the lazy devicons plugin has run its setup(), so get_icon returns nil then. A directory always uses
+-- the folder glyph (devicons is file-oriented). Sourced from config.icons (the live config).
+
+--- The icon chunk for a file/directory item: the per-type devicon when available, else a generic file/folder
+--- glyph (so a row always has an icon).
+---@param self table
+---@param file string
+---@param kind string  "file" | "directory"
+---@return table
+local function devicon(self, file, kind)
+    local icons = config.icons
+    if kind == "directory" then
+        return ui_icon_chunk({ icons.directory .. " ", hl = rhl(self, (self.opts.hl or {}).dir_icon and "dir_icon" or "icon") })
+    end
+    local r = iconlib.get(file, { provider = config.icon_provider, color_mode = config.icon_color_mode })
+    if r.glyph and r.glyph ~= "" then
+        return { r.glyph .. " ", hl = r.hl ~= "" and r.hl or rhl(self, "icon") }
+    end
+    return ui_icon_chunk({ icons.file .. " ", hl = rhl(self, "icon") })
 end
 
 --- Free text (`item.text`) lines with every chunk that is ONE glyph (blanks around it allowed) drawn as its
@@ -365,6 +365,17 @@ local function decorate(section, out, first)
         return -- no children produced
     end
     if section.title then
+        -- A nested list (`title_indent` to the left of `indent`) puts its icons under the title TEXT. Its
+        -- `indent` is written for a glyph title icon; an image one is wider and pushes the text right, so the
+        -- list moves with it.
+        if section.title_indent and section.icon and section.icon ~= "" then
+            local extra = dw(ui_icon_chunk({ section.icon })[1]) - dw(section.icon)
+            if extra > 0 and (section.indent or 0) > section.title_indent then
+                for i = first, last do
+                    out[i].indent = (out[i].indent or 0) + extra
+                end
+            end
+        end
         table.insert(out, first, {
             title = section.title,
             icon = section.icon,
