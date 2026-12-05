@@ -755,9 +755,12 @@ local function arm_auto_open()
         -- save + hide the global chrome while the greeter is up; D:close restores it (a separate
         -- BufWipeout autocmd is unreliable — D:close deletes the augroup it would live in, so the restore
         -- could be torn down before it runs, leaving laststatus = 0 and the editor chrome-less).
-        local dash = M.open({ buf = api.nvim_get_current_buf(), win = api.nvim_get_current_win() })
-        dash._chrome = { showtabline = vim.o.showtabline, laststatus = vim.o.laststatus }
+        -- Hidden BEFORE the open: the greeter centres itself in the window it is painted into, and with the
+        -- tabline / statusline still up that window is shorter — every later repaint would shift it down.
+        local chrome = { showtabline = vim.o.showtabline, laststatus = vim.o.laststatus }
         vim.o.showtabline, vim.o.laststatus = 0, 0
+        local dash = M.open({ buf = api.nvim_get_current_buf(), win = api.nvim_get_current_win() })
+        dash._chrome = chrome
     end
     if vim.v.vim_did_enter == 1 then
         try()
