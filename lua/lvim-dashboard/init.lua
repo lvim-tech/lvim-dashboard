@@ -354,6 +354,37 @@ function D:highlight_item(it)
     end
 end
 
+--- Keep the selected row on screen. A dashboard that FITS its window stays at the top with the cursor pinned
+--- to the first line: a cursor on a low row would make Neovim scroll the view when the window shrinks (the area
+--- opening below) and the whole dashboard would jump. A TALLER one scrolls with the selection: just far enough
+--- to show its row, and all the way to the top / bottom on the first / last item of a pane, so the banner above
+--- and the lines below the menu come into view too.
+---@param it table    the selected item
+---@param first boolean  it is the first actionable of its pane
+---@param last boolean   it is the last actionable of its pane
+function D:follow(it, first, last)
+    local height = api.nvim_win_get_height(self.win)
+    local total = #(self.lines or {})
+    local lnum, top = 1, 1
+    if total > height then
+        lnum = it._row + 1
+        top = api.nvim_win_call(self.win, function()
+            return vim.fn.line("w0")
+        end)
+        -- the range of top lines that keep the selected row in the window
+        local lowest, highest = math.max(1, lnum - height + 1), math.min(lnum, total - height + 1)
+        if first then
+            top = 1
+        elseif last then
+            top = total - height + 1
+        end
+        top = math.max(lowest, math.min(highest, top))
+    end
+    api.nvim_win_call(self.win, function()
+        vim.fn.winrestview({ lnum = lnum, col = 0, topline = top, leftcol = 0 })
+    end)
+end
+
 --- Move the cursor onto actionable #idx of `pane` (clamped) and record it as the current item. The cursor
 --- only ever lands on a real, clickable item this way — never a blank / banner / title / meta row.
 ---@param pane integer
@@ -366,16 +397,26 @@ function D:goto_item(pane, idx)
     idx = math.max(1, math.min(#acts, idx))
     self._cur_pane, self._cur_idx = pane, idx
     self:highlight_item(acts[idx])
-    -- the selection is shown by the TINTED row, not the real cursor — so PIN the cursor to the top. A cursor
-    -- sitting on a low row would make Neovim scroll the view to keep it visible when the window shrinks (the
-    -- area opening below), jumping the whole dashboard up. Pinned at the top, the view never scrolls.
-    pcall(api.nvim_win_set_cursor, self.win, { 1, 0 })
+    -- the selection is shown by the TINTED row, not by the cursor; the cursor only steers the view
+    self:follow(acts[idx], idx == 1, idx == #acts)
 end
 
---- Step to the next (+1) / previous (-1) actionable item WITHIN the current pane (clamped at the ends).
+--- Step to the next (+1) / previous (-1) actionable item WITHIN the current pane. Past the first / last one
+--- there is nothing to select, so the view scrolls a line instead — what lies beyond the menu (a banner taller
+--- than the window, the other pane's longer tail) stays reachable.
 ---@param delta integer
 function D:nav(delta)
-    self:goto_item(self._cur_pane or 1, (self._cur_idx or 1) + delta)
+    local pane, idx = self._cur_pane or 1, (self._cur_idx or 1) + delta
+    if idx >= 1 and idx <= #self:actionables(pane) then
+        self:goto_item(pane, idx)
+    elseif self.win and api.nvim_win_is_valid(self.win) then
+        api.nvim_win_call(self.win, function()
+            local below = vim.fn.line("$") > vim.fn.line("w$")
+            if delta < 0 or below then
+                vim.cmd.normal({ vim.keycode(delta < 0 and "<C-y>" or "<C-e>"), bang = true })
+            end
+        end)
+    end
 end
 
 --- Move to the ADJACENT pane (dir = +1 right / -1 left), onto its actionable nearest the current row. No-op
