@@ -11,7 +11,7 @@ empty startup; side-by-side panes; auto-assigned keys.
 
 ## Requirements
 
-Requires **Neovim >= 0.12.x** and [lvim-utils](https://github.com/lvim-tech/lvim-utils) (base).
+Requires **Neovim >= 0.13.x** and [lvim-utils](https://github.com/lvim-tech/lvim-utils) (base).
 Optional: [lvim-picker](https://github.com/lvim-tech/lvim-fuzzy-picker) (the built-in `pick` actions open its finders).
 
 ## Installation

@@ -26,7 +26,7 @@ palette.
 ==============================================================================
 2. REQUIREMENTS                                      *lvim-dashboard-requirements*
 
-- Neovim >= 0.12.x
+- Neovim >= 0.13.x
 - lvim-utils (base)
 - optional: lvim-picker (the built-in `pick` actions open its finders)
 
